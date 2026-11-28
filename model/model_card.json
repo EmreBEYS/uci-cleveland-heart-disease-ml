@@ -1,0 +1,39 @@
+{
+  "model": "LogisticRegression(C=0.1, L2) + median/mode imputation + scaling + one-hot",
+  "data": "UCI Cleveland, n=303, binary target (num>0)",
+  "features": [
+    "age",
+    "trestbps",
+    "chol",
+    "thalach",
+    "oldpeak",
+    "sex",
+    "cp",
+    "fbs",
+    "restecg",
+    "exang",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "cv_auc_oof": 0.918,
+  "thresholds": {
+    "balanced_0.50": {
+      "threshold": 0.5,
+      "sensitivity_oof": 0.806,
+      "specificity_oof": 0.909
+    },
+    "screening_sens90": {
+      "threshold": 0.3,
+      "sensitivity_oof": 0.914,
+      "specificity_oof": 0.683
+    }
+  },
+  "external_auc_hungarian_va_switzerland": [
+    0.896,
+    0.716,
+    0.753
+  ],
+  "sklearn_version": "1.9.1",
+  "warning": "Egitim/arastirma amaclidir, tibbi cihaz degildir. Baska populasyonlarda AUC belirgin dusuyor."
+}
