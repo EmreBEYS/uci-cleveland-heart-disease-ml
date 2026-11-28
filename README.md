@@ -52,3 +52,24 @@ python predict_example.py
 ```
 
 Veri kaynağı: [UCI Heart Disease](https://archive.ics.uci.edu/dataset/45/heart+disease).
+
+## Yol haritası
+
+- [x] Veri kurulumu ve EDA
+- [x] Sızıntısız ön işleme pipeline'ları
+- [x] Baseline modeller ve nested CV ile tuning
+- [x] Sigmoid kalibrasyon, güvenilirlik eğrisi, Brier / ECE
+- [x] Eşik analizi, alt grup analizi, dış doğrulama
+- [ ] SHAP ile açıklanabilirlik
+- [ ] XGBoost ve isotonic kalibrasyon
+- [ ] Çoklu sınıf (0-4) / ordinal modelleme
+
+İlk planlama notları: [docs/PLAN.md](docs/PLAN.md).
+
+## Sınırlılıklar
+
+Cleveland veri seti küçüktür (n=303) ve güncel ya da çeşitli klinik popülasyonları temsil etmeyebilir. Dış doğrulama sonuçları performansın başka merkezlerde belirgin düştüğünü gösteriyor. Sonuçlar klinik etkinlik kanıtı değildir.
+
+## Lisans
+
+MIT, bkz. [LICENSE](LICENSE).
