@@ -20,20 +20,30 @@
   "thresholds": {
     "balanced_0.50": {
       "threshold": 0.5,
-      "sensitivity_oof": 0.806,
-      "specificity_oof": 0.909
+      "sensitivity_nested": 0.801,
+      "specificity_nested": 0.894
     },
     "screening_sens90": {
       "threshold": 0.3,
-      "sensitivity_oof": 0.914,
-      "specificity_oof": 0.683
+      "sensitivity_nested": 0.892,
+      "specificity_nested": 0.695
     }
   },
-  "external_auc_hungarian_va_switzerland": [
-    0.896,
-    0.716,
-    0.753
-  ],
+  "threshold_note": "Duyarlilik/ozgulluk degerleri nested CV'den (esik sadece ic dongude secildi), 5 tekrar x 5 kat ortalamasi.",
+  "sex_gap_sens90": {
+    "erkek": 0.909,
+    "kadin": 0.816
+  },
+  "external_auc_cleveland_trained_common10": {
+    "hungarian": 0.881,
+    "va": 0.743,
+    "switzerland": 0.75
+  },
+  "external_auc_leave_one_site_out": {
+    "hungarian": 0.887,
+    "va": 0.75,
+    "switzerland": 0.734
+  },
   "sklearn_version": "1.9.1",
   "warning": "Egitim/arastirma amaclidir, tibbi cihaz degildir. Baska populasyonlarda AUC belirgin dusuyor."
 }

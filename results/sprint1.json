@@ -1,0 +1,8 @@
+{
+  "sens_gap_male_minus_female": {
+    "sabit_0.50": 0.09929824561403511,
+    "ortak esik sens>=0.90": 0.09277192982456128,
+    "cinsiyete ozel sens>=0.90": 0.030736842105263062
+  },
+  "feature_sets_any_significant": false
+}

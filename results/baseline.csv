@@ -1,0 +1,5 @@
+model,accuracy_mean,accuracy_std,roc_auc_mean,roc_auc_std
+LogReg,0.855,0.048,0.919,0.021
+SVC,0.845,0.045,0.902,0.029
+RandomForest,0.838,0.028,0.914,0.023
+GradBoost,0.799,0.036,0.882,0.024

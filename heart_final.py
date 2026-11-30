@@ -1,60 +1,57 @@
-import json, os, sys
+"""Final modeli egitir ve kaydeder; esikleri nested sonuclarla model_card.json'a yazar."""
+import json
+import sys
+
+import joblib
 import numpy as np
 import pandas as pd
-import joblib
 import sklearn
-from sklearn.pipeline import Pipeline
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold, cross_val_predict
+
+from src.data import FEATURES, load_cleveland
+from src.evaluation import RESULTS, oof_proba, pick_threshold
 from sklearn.metrics import roc_auc_score
+from src.preprocessing import make_logreg
 
-COLS = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach",
-        "exang", "oldpeak", "slope", "ca", "thal", "num"]
-NUM = ["age", "trestbps", "chol", "thalach", "oldpeak"]
-CAT = ["sex", "cp", "fbs", "restecg", "exang", "slope", "ca", "thal"]
+X, y_s = load_cleveland()
+y = y_s.values
+model = make_logreg()
+oof = oof_proba(model, X, y)
+t_screen = pick_threshold(y, oof, 0.90)       # tum veri OOF'undan secilen esik (sonuc: nested tabloda dogrulanir)
 
-df = pd.read_csv("data/raw/processed.cleveland.data", header=None, names=COLS, na_values="?")
-y = (df["num"] > 0).astype(int)
-X = df[NUM + CAT]
+nested = pd.read_csv(RESULTS / "threshold_nested.csv").set_index("strateji")
+by_sex = pd.read_csv(RESULTS / "threshold_by_sex.csv")
+ext = pd.read_csv(RESULTS / "loso.csv").set_index("test_site")
+cle_ext = pd.read_csv(RESULTS / "external_validation.csv")
+cle_ext = cle_ext[cle_ext.ozellikler == "ortak 10 ozellik"].set_index("test_site")
 
-pre = ColumnTransformer([
-    ("num", Pipeline([("i", SimpleImputer(strategy="median")), ("s", StandardScaler())]), NUM),
-    ("cat", Pipeline([("i", SimpleImputer(strategy="most_frequent")),
-                      ("o", OneHotEncoder(handle_unknown="ignore"))]), CAT)])
-model = Pipeline([("pre", pre), ("clf", LogisticRegression(C=0.1, max_iter=2000))])
-
-# Esikler OOF tahminlerden secilir, sonra model tum veriyle egitilir
-oof = cross_val_predict(model, X, y, cv=StratifiedKFold(5, shuffle=True, random_state=42), method="predict_proba")[:, 1]
-thr = {}
-for name, target in [("balanced_0.50", None), ("screening_sens90", 0.90)]:
-    if target is None:
-        t = 0.5
-    else:
-        t = max(x for x in np.linspace(0.05, 0.95, 91) if ((oof >= x) & (y == 1)).sum() / (y == 1).sum() >= target)
-    sens = ((oof >= t) & (y == 1)).sum() / (y == 1).sum()
-    spec = ((oof < t) & (y == 0)).sum() / (y == 0).sum()
-    thr[name] = {"threshold": round(float(t), 2), "sensitivity_oof": round(float(sens), 3), "specificity_oof": round(float(spec), 3)}
+def row(name, thr):
+    r = nested.loc[name]
+    return {"threshold": float(thr), "sensitivity_nested": round(float(r.duyarlilik), 3), "specificity_nested": round(float(r.ozgulluk), 3)}
 
 model.fit(X, y)
-os.makedirs("model", exist_ok=True)
 joblib.dump(model, "model/heart_logreg.joblib")
-
 card = {
     "model": "LogisticRegression(C=0.1, L2) + median/mode imputation + scaling + one-hot",
     "data": "UCI Cleveland, n=303, binary target (num>0)",
-    "features": NUM + CAT,
+    "features": FEATURES,
     "cv_auc_oof": round(float(roc_auc_score(y, oof)), 3),
-    "thresholds": thr,
-    "external_auc_hungarian_va_switzerland": [0.896, 0.716, 0.753],
+    "thresholds": {
+        "balanced_0.50": row("sabit_0.50", 0.5),
+        "screening_sens90": row("sens>=0.90 (nested)", t_screen),
+    },
+    "threshold_note": "Duyarlilik/ozgulluk degerleri nested CV'den (esik sadece ic dongude secildi), 5 tekrar x 5 kat ortalamasi.",
+    "sex_gap_sens90": {
+        r.cinsiyet: round(float(r.duyarlilik), 3)
+        for r in by_sex[by_sex.strateji == "ortak esik sens>=0.90"].itertuples()
+    },
+    "external_auc_cleveland_trained_common10": {s: round(float(cle_ext.loc[s, "auc"]), 3) for s in ["hungarian", "va", "switzerland"]},
+    "external_auc_leave_one_site_out": {s: round(float(ext.loc[s, "auc"]), 3) for s in ["hungarian", "va", "switzerland"]},
     "sklearn_version": sklearn.__version__,
     "warning": "Egitim/arastirma amaclidir, tibbi cihaz degildir. Baska populasyonlarda AUC belirgin dusuyor.",
 }
-json.dump(card, open("model/model_card.json", "w"), indent=2, ensure_ascii=False)
+with open("model/model_card.json", "w", encoding="utf-8") as f:
+    json.dump(card, f, indent=2, ensure_ascii=False)
 
-# Yeniden yukle ve dogrula
 m2 = joblib.load("model/heart_logreg.joblib")
 assert np.allclose(m2.predict_proba(X)[:, 1], model.predict_proba(X)[:, 1])
-print(json.dumps(card, indent=2, ensure_ascii=False))
+json.dump(card, sys.stdout, indent=2, ensure_ascii=False)

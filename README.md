@@ -1,74 +1,88 @@
 # UCI Cleveland Heart Disease Classification
 
-Cleveland veri setiyle (n=303) kalp hastalığı varlığını tahmin eden, değerlendirme tarafı titiz tutulmuş bir sınıflandırma projesi. Hedef ikili: `num > 0` hasta, `num = 0` sağlıklı.
+Cleveland veri setiyle (n=303) kalp hastalığı varlığını tahmin eden, değerlendirme tarafı titiz tutulmuş bir sınıflandırma projesi. Hedef ikili: `num > 0` hasta, `num = 0` sağlıklı. Her yöntemin **neden** seçildiği ve sonucu: [docs/METHODS.md](docs/METHODS.md).
 
 > Eğitim/araştırma amaçlıdır, tıbbi cihaz değildir.
 
-## Sonuçlar
+## Ana bulgular
 
-| Model | Accuracy | ROC-AUC |
-|---|---|---|
-| Logistic Regression | 0.855 | 0.919 |
-| Random Forest | 0.838 | 0.914 |
-| SVC | 0.845 | 0.902 |
-| Gradient Boosting | 0.799 | 0.882 |
+| Model | ROC-AUC (OOF, %95 CI) | Brier | ECE |
+|---|---|---|---|
+| **Logistic Regression (C=0.1)** | **0.918 [0.885, 0.947]** | 0.115 | 0.072 |
+| Random Forest | 0.917 [0.884, 0.946] | 0.122 | 0.078 |
+| XGBoost (tuned) | 0.910 [0.876, 0.940] | 0.117 | 0.053 |
+| SVC (rbf) | 0.913 [0.878, 0.943] | 0.116 | 0.040 |
+| Dummy (prior) | 0.495 | 0.248 | 0.000 |
 
-(5-fold stratified CV, baseline.) Nested CV ile hiperparametre tuning skoru anlamlı artırmadı; en iyi model sade ve güçlü regülarize edilmiş Logistic Regression (C=0.1).
+- **Modeller ayırt edilemiyor.** Düzeltilmiş (Nadeau-Bengio) t-testi + Holm: tüm çiftlerde p ≥ 0.57 (düzeltmeli p = 1.0). Nested CV ile tuning de skoru anlamlı artırmadı; en sade model (LogReg) seçildi.
+- **Eşik nested CV ile seçildi** (iyimser değil): eşik 0.50 → duyarlılık 0.80 / özgüllük 0.89; tarama eşiği ≈0.30 → duyarlılık 0.89 / özgüllük 0.70.
+- **Cinsiyet farkı:** kadınlarda duyarlılık 0.72 vs erkeklerde 0.82 (eşik 0.50). Cinsiyete özel eşik farkı 0.10 → 0.03'e indiriyor, ama kadınlarda özgüllük bedeli var ve tahmin ~25 hasta kadına dayanıyor.
+- **Özellik sadeleştirme kayıpsız:** `chol`, `fbs`, `trestbps` çıkarınca AUC 0.915 → 0.916 (p=0.89). `thalach/(220−yaş)` oranı kazanç getirmedi.
+- **SHAP ve permutation importance hemfikir** (Spearman 0.93–0.98): en etkili `ca`, `cp`, `thal`; `age`, `fbs`, `chol`, `trestbps` neredeyse katkısız.
+- **Kalibrasyon:** küçük veride sigmoid, isotonic'ten güvenli (isotonic log loss'u bozuyor).
+- **Dış doğrulama (adil karşılaştırma, 10 ortak özellik):** Hungarian AUC 0.88 (merkez-içi 0.90, yani model taşınıyor); VA 0.74 ve Switzerland 0.75, ama bu merkezlerin kendi içinde de AUC 0.69 / 0.64. Düşüş büyük ölçüde veri kalitesi ve prevalans kayması (Switzerland %93 hasta); **AUC kısmen korunuyor, olasılık kalibrasyonu korunmuyor** (kesişim düzeltmesi Switzerland Brier'ini 0.19 → 0.06 yapıyor).
+- **Ordinal (0–4):** OrderedLogit QWK 0.68, çok sınıflı 0.59; ama ordinal bilgi binary AUC'yi artırmıyor ve şiddet derecelendirmesi güvenilir değil (sınıf 4'te n=13).
 
-**Literatürdeki tipik eksiklere karşı eklenenler** (`heart_advanced.py`):
-
-- Veri sızıntısı yok: tüm ön işleme pipeline içinde, her fold'da yeniden fit ediliyor.
-- Dummy baseline (AUC 0.495) ve %95 bootstrap güven aralığı: LogReg AUC 0.918 [0.885, 0.948].
-- LogReg ile RF arasındaki fark anlamlı değil (Nadeau-Bengio düzeltmeli t-testi, p = 0.80).
-- Kalibrasyon (Brier, ECE, güvenilirlik eğrisi) ve karar eğrisi.
-- Eşik analizi: 0.5'te duyarlılık 0.81 / özgüllük 0.91; eşik 0.30'da duyarlılık 0.91 / özgüllük 0.68.
-- Cinsiyete göre alt grup analizi (kadınlarda 0.5 eşiğinde duyarlılık daha düşük: 0.72 vs 0.82).
-- Dış doğrulama (Cleveland'da eğit, diğer merkezlerde test et): Hungarian AUC 0.896, VA 0.716, Switzerland 0.753. Model başka popülasyonlara aynı performansla taşınmıyor.
+Veri sızıntısı yok: tüm ön işleme pipeline içinde, her fold'da yeniden fit ediliyor.
 
 ## Yapı
 
 ```
-data/raw/            UCI ham dosyalar (Cleveland, Hungarian, VA, Switzerland)
+src/                 data.py (yükleme), preprocessing.py (pipeline'lar), evaluation.py (OOF, CI, ECE, t-testi),
+                     ordinal.py (ordinal modeller), validation.py (girdi doğrulaması)
 heart_baseline.py    EDA + baseline modeller
-heart_viz.py         Grafikler ve feature importance
+heart_viz.py         EDA grafikleri ve feature importance
 heart_tuning.py      Nested CV ile hiperparametre tuning
-heart_advanced.py    CI, anlamlılık testi, kalibrasyon, eşik, alt grup, dış doğrulama
-heart_final.py       Final modeli eğitir ve kaydeder
+heart_advanced.py    CI, anlamlılık testi, kalibrasyon, karar eğrisi, hızlı dış doğrulama
+heart_threshold.py   Tüm metrikler, nested eşik, cinsiyete özel eşik, özellik seti karşılaştırması
+heart_models.py      XGBoost, sigmoid/isotonic, tüm model çiftleri için t-testi
+heart_explain.py     SHAP + permutation importance
+heart_external.py    Adil dış doğrulama, leave-one-site-out, merkez farkı analizi
+heart_ordinal.py     0–4 ordinal/çok sınıflı modeller
+heart_final.py       Final modeli eğitir, model_card.json yazar
+run_all.py           Hepsini sırayla çalıştırır + pytest
+app.py               Streamlit demo
 predict_example.py   Kayıtlı modelle örnek tahmin
-figures/             Üretilen grafikler
+tests/               pytest testleri
+notebooks/           analysis.ipynb (bulguların baştan sona anlatımı)
+results/             Tüm sayısal çıktılar (csv/json)
+figures/             Grafikler
 model/               heart_logreg.joblib + model_card.json
+docs/                METHODS.md (yöntem gerekçeleri), SPRINTS.md, PLAN.md
 ```
 
 ## Çalıştırma
 
 ```powershell
 pip install -r requirements.txt
-python heart_baseline.py
-python heart_viz.py
-python heart_tuning.py
-python heart_advanced.py
-python heart_final.py
-python predict_example.py
+python run_all.py            # tüm sonuçları yeniden üretir (~5 dk) ve testleri çalıştırır
+streamlit run app.py         # demo
 ```
 
-Veri kaynağı: [UCI Heart Disease](https://archive.ics.uci.edu/dataset/45/heart+disease).
+Geliştirme: `pip install -r requirements-dev.txt`, ardından `ruff check .` ve `pytest`. CI (`.github/workflows/ci.yml`) her push'ta ikisini çalıştırır.
+
+Demo: hasta bilgisi girilir; olasılık, iki eşikte karar ve SHAP açıklaması gösterilir. Geçersiz kodlar (örn. `cp=9`) hata, tipik aralık dışı değerler uyarı verir.
+
+Veri kaynağı: [UCI Heart Disease](https://archive.ics.uci.edu/dataset/45/heart+disease). Yalnızca `processed.*.data` dosyaları kullanılır; diğer ham dosyalar `.gitignore`'dadır.
 
 ## Yol haritası
 
 - [x] Veri kurulumu ve EDA
 - [x] Sızıntısız ön işleme pipeline'ları
 - [x] Baseline modeller ve nested CV ile tuning
-- [x] Sigmoid kalibrasyon, güvenilirlik eğrisi, Brier / ECE
-- [x] Eşik analizi, alt grup analizi, dış doğrulama
-- [ ] SHAP ile açıklanabilirlik
-- [ ] XGBoost ve isotonic kalibrasyon
-- [ ] Çoklu sınıf (0-4) / ordinal modelleme
+- [x] Sigmoid ve isotonic kalibrasyon, güvenilirlik eğrisi, Brier / ECE
+- [x] Eşik analizi (nested), alt grup analizi, adil dış doğrulama
+- [x] SHAP ile açıklanabilirlik
+- [x] XGBoost
+- [x] Çoklu sınıf (0-4) / ordinal modelleme
+- [x] Demo, girdi doğrulaması, testler, CI
+- [ ] Demo ekran görüntüsü ve `v1.0` etiketi
 
-İlk planlama notları: [docs/PLAN.md](docs/PLAN.md).
+İlk planlama notları: [docs/PLAN.md](docs/PLAN.md). Sprint durumu: [docs/SPRINTS.md](docs/SPRINTS.md).
 
 ## Sınırlılıklar
 
-Cleveland veri seti küçüktür (n=303) ve güncel ya da çeşitli klinik popülasyonları temsil etmeyebilir. Dış doğrulama sonuçları performansın başka merkezlerde belirgin düştüğünü gösteriyor. Sonuçlar klinik etkinlik kanıtı değildir.
+Cleveland veri seti küçüktür (n=303), tek merkezdir ve güncel ya da çeşitli klinik popülasyonları temsil etmeyebilir; güven aralıkları geniştir. Dış merkez verileri eksik ve prevalansları çok farklıdır. Sonuçlar klinik etkinlik kanıtı değildir.
 
 ## Lisans
 

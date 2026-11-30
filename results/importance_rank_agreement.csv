@@ -1,0 +1,4 @@
+model,spearman_rho,p
+LogReg,0.9835,0.0
+RandomForest,0.9286,0.0
+XGBoost,0.9451,0.0
