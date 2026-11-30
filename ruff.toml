@@ -1,0 +1,6 @@
+line-length = 140
+target-version = "py312"
+extend-exclude = ["data", "notebooks"]
+[lint]
+select = ["E", "F", "I"]
+ignore = ["E402", "E501", "E731", "E741", "E701", "E702", "E703", "I001"]

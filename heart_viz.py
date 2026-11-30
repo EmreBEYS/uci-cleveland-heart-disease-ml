@@ -1,28 +1,21 @@
 import os
-import pandas as pd
-import numpy as np
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pandas as pd
 import seaborn as sns
-from sklearn.pipeline import Pipeline
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
-from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.inspection import permutation_importance
-from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay
+from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
+
+from src.data import CAT, FEATURES, NUM, load_site
+from src.preprocessing import make_logreg, make_rf
 
 os.makedirs("figures", exist_ok=True)
-cols = ["age", "sex", "cp", "trestbps", "chol", "fbs", "restecg", "thalach",
-        "exang", "oldpeak", "slope", "ca", "thal", "num"]
-df = pd.read_csv("data/raw/processed.cleveland.data", header=None, names=cols, na_values="?")
-df["target"] = (df["num"] > 0).astype(int)
-X, y = df.drop(columns=["num", "target"]), df["target"]
-num_cols = ["age", "trestbps", "chol", "thalach", "oldpeak"]
-cat_cols = ["sex", "cp", "fbs", "restecg", "exang", "slope", "ca", "thal"]
+df = load_site("cleveland")
+X, y = df[FEATURES], df["target"]
+num_cols, cat_cols = NUM, CAT
 
 # 1) Sayisal dagilimlar
 fig, axes = plt.subplots(1, 5, figsize=(18, 3.5))
@@ -40,16 +33,11 @@ plt.tight_layout(); plt.savefig("figures/2_categorical_rates.png", dpi=120); plt
 
 # 3) Korelasyon
 plt.figure(figsize=(9, 7))
-sns.heatmap(df.drop(columns="num").corr(), annot=True, fmt=".2f", cmap="coolwarm", center=0)
+sns.heatmap(df[FEATURES + ["target"]].corr(), annot=True, fmt=".2f", cmap="coolwarm", center=0)
 plt.tight_layout(); plt.savefig("figures/3_correlation.png", dpi=120); plt.close()
 
-pre = ColumnTransformer([
-    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num_cols),
-    ("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")),
-                      ("oh", OneHotEncoder(handle_unknown="ignore"))]), cat_cols),
-])
-lr = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))])
-rf = Pipeline([("pre", pre), ("clf", RandomForestClassifier(n_estimators=300, random_state=42))])
+lr = make_logreg(C=1.0)
+rf = make_rf(max_depth=None, min_samples_leaf=1)
 
 # 4) CV confusion matrix + ROC (LogReg)
 cv = StratifiedKFold(5, shuffle=True, random_state=42)

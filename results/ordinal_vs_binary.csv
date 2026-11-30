@@ -1,0 +1,5 @@
+yontem,auc,auc_sd,fark,t,p
+binary LogReg (referans),0.9181,0.0261,0.0,,
+Multinomial -> P(y>0),0.9183,0.0257,0.0001,0.0611,0.9518
+Frank-Hall -> P(y>0),0.9181,0.0261,0.0,0.0,1.0
+OrderedLogit -> P(y>0),0.9124,0.0268,-0.0057,-0.7301,0.4724

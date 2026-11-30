@@ -1,0 +1,7 @@
+feature_set,model,acc_mean,acc_std,auc_mean,auc_std,best_params
+tum_ozellikler,LogReg,0.8483,0.0572,0.9145,0.0441,"{'clf__C': 0.1, 'clf__l1_ratio': 0}"
+tum_ozellikler,SVC,0.8396,0.0517,0.9087,0.0438,"{'clf__C': 3, 'clf__gamma': 0.01, 'clf__kernel': 'rbf'}"
+tum_ozellikler,RandomForest,0.8241,0.0563,0.9089,0.0432,"{'clf__max_depth': 5, 'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 5}"
+"sade (chol,fbs,trestbps yok)",LogReg,0.8472,0.0461,0.9162,0.0435,"{'clf__C': 0.3, 'clf__l1_ratio': 0}"
+"sade (chol,fbs,trestbps yok)",SVC,0.8373,0.0563,0.9098,0.0442,"{'clf__C': 3, 'clf__gamma': 0.01, 'clf__kernel': 'rbf'}"
+"sade (chol,fbs,trestbps yok)",RandomForest,0.8274,0.0558,0.9059,0.0497,"{'clf__max_depth': 5, 'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 3}"

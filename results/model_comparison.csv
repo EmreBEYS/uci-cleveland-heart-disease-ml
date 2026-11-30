@@ -1,0 +1,7 @@
+A,B,auc_fark,t,p,p_holm
+LogReg (C=0.1),RandomForest,0.0021,0.2542,0.8015,1.0
+LogReg (C=0.1),XGBoost (tuned),0.0051,0.5732,0.5719,1.0
+LogReg (C=0.1),SVC (rbf),0.0024,0.4153,0.6816,1.0
+RandomForest,XGBoost (tuned),0.003,0.4446,0.6606,1.0
+RandomForest,SVC (rbf),0.0003,0.0346,0.9726,1.0
+XGBoost (tuned),SVC (rbf),-0.0027,-0.3412,0.7359,1.0

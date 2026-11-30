@@ -1,7 +1,12 @@
-pandas>=3.0
-numpy
-scipy
-scikit-learn>=1.9
-matplotlib
-seaborn
-joblib
+# Python 3.12+ (3.14.7 ile test edildi)
+pandas==3.1.1
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.1
+seaborn==0.13.2
+joblib==1.6.0
+statsmodels==0.15.0
+shap==0.54.1
+xgboost==3.4.1
+streamlit==1.67.0

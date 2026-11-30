@@ -1,0 +1,4 @@
+site,n,prevalence,auc_full,auc_common
+hungarian,294,0.3605,0.8963,0.8813
+va,200,0.745,0.7159,0.7425
+switzerland,123,0.935,0.7533,0.75

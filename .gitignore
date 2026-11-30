@@ -2,4 +2,11 @@ __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
 *.zip
+*.whl
+# Kullanilmayan UCI ham dosyalari (yalnizca processed.*.data ve heart-disease.names kullanilir)
+data/raw/*
+!data/raw/processed.*.data
+!data/raw/heart-disease.names

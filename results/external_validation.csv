@@ -1,0 +1,10 @@
+test_site,ozellikler,n,prevalence,auc,ci_lo,ci_hi,brier,ece,ort_tahmin_eksi_gozlenen,kalibrasyon_egimi
+hungarian,tum ozellikler (eksikler impute edilir),294,0.3605,0.8963,0.8564,0.9333,0.1274,0.0749,-0.0596,1.4592
+hungarian,ortak 10 ozellik,294,0.3605,0.8813,0.8373,0.9207,0.1309,0.0709,0.0597,1.2482
+hungarian,merkez-ici 5-kat CV (ortak 10),294,0.3605,0.898,0.86,0.9329,0.1212,0.0689,,
+va,tum ozellikler (eksikler impute edilir),200,0.745,0.7159,0.6311,0.7942,0.2668,0.2987,-0.2897,0.6975
+va,ortak 10 ozellik,200,0.745,0.7425,0.6542,0.8179,0.174,0.0865,-0.0834,0.7588
+va,merkez-ici 5-kat CV (ortak 10),200,0.745,0.6907,0.6021,0.7713,0.1719,0.0316,,
+switzerland,tum ozellikler (eksikler impute edilir),123,0.935,0.7533,0.5627,0.9203,0.2586,0.4067,-0.4067,0.869
+switzerland,ortak 10 ozellik,123,0.935,0.75,0.587,0.9002,0.1701,0.2892,-0.2885,0.8205
+switzerland,merkez-ici 5-kat CV (ortak 10),123,0.935,0.637,0.423,0.8441,0.0599,0.0005,,

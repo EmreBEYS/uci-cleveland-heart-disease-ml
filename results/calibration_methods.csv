@@ -1,0 +1,10 @@
+model,kalibrasyon,brier,log_loss,ece,auc
+LogReg,ham,0.1184,0.3815,0.0591,0.9132
+LogReg,sigmoid,0.1169,0.3746,0.0403,0.9125
+LogReg,isotonic,0.1179,0.4499,0.0416,0.9103
+RandomForest,ham,0.1248,0.3997,0.0693,0.9109
+RandomForest,sigmoid,0.1194,0.3819,0.0468,0.9104
+RandomForest,isotonic,0.1182,0.4476,0.0355,0.9093
+XGBoost,ham,0.1215,0.3899,0.0389,0.9042
+XGBoost,sigmoid,0.1213,0.3911,0.0358,0.9033
+XGBoost,isotonic,0.1209,0.4987,0.0406,0.8999

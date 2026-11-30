@@ -1,0 +1,5 @@
+test_site,n_train,n_test,prevalence,auc,ci_lo,ci_hi,brier,brier_recalibrated,ort_tahmin_eksi_gozlenen,kalibrasyon_egimi
+cleveland,617,303,0.4587,0.8697,0.8287,0.9085,0.1551,0.1439,0.0834,1.2297
+hungarian,626,294,0.3605,0.8871,0.8468,0.9251,0.1535,0.1234,0.1499,1.2205
+va,720,200,0.745,0.7505,0.6634,0.8239,0.1645,0.1585,-0.0342,0.6983
+switzerland,797,123,0.935,0.7337,0.5148,0.9373,0.1863,0.055,-0.31,0.7764

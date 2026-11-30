@@ -1,0 +1,7 @@
+strateji,cinsiyet,ort_esik,duyarlilik,duyarlilik_sd,ozgulluk,ozgulluk_sd
+sabit_0.50,erkek,0.5,0.819,0.012,0.837,0.007
+sabit_0.50,kadin,0.5,0.72,0.0,0.967,0.014
+ortak esik sens>=0.90,erkek,0.314,0.909,0.015,0.593,0.015
+ortak esik sens>=0.90,kadin,0.314,0.816,0.02,0.825,0.021
+cinsiyete ozel sens>=0.90,erkek,0.34,0.895,0.015,0.635,0.023
+cinsiyete ozel sens>=0.90,kadin,0.212,0.864,0.032,0.636,0.024

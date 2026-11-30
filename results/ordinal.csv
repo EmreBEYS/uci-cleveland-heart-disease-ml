@@ -1,0 +1,4 @@
+model,accuracy,qwk,qwk_sd,mae,binary_auc_from_ordinal
+Multinomial LogReg,0.5901,0.5929,0.0122,0.6013,0.9125
+Frank-Hall ordinal LogReg,0.5927,0.6124,0.0266,0.5875,0.9134
+OrderedLogit (statsmodels),0.6,0.6798,0.0091,0.5564,0.9124
